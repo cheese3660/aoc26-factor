@@ -12,6 +12,7 @@ CONSTANT: aoc-root "C:\\Users\\arall\\Documents\\aoc26-factor\\"
 : day ( n -- string ) number>string "day-" prepend aoc-root prepend ;
 : part ( n string -- string ) number>string "part-" prepend "\\" prepend append ;
 : example ( string -- string ) ".example" append ;
+: example-n ( string n -- string ) number>string "-" prepend ".example" prepend append ;
 : given ( string -- string ) ".given" append ; 
 : as-numbers ( string -- seq ) utf8 file-lines [ string>number ] map ;
 : as-strings ( string -- seq ) utf8 file-lines ;
