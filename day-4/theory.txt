@@ -1,0 +1,51 @@
+
+
+ ??b?????
+ all of length 1
+ all of length 2
+ all of length up to n
+ but then we have the fixed points
+
+
+roygbv
+
+all of length 1
+rrrrrrr does not match *
+ooooooo does not match *
+ggggggg does not match *
+
+
+
+
+second part ideas
+
+when exploding a string, consider for all 
+
+
+
+
+
+
+
+?rrrrrrrrrg
+
+if I explode with v, there is no sequence such that it 
+
+??rgrgrgrg
+
+if I have r, and want to put v,
+
+
+yyyyyyyyyyy
+xxxxx
+    positon 5
+    |
+    V
+    position 10
+    |
+    V
+    position 15
+
+    but then when add x' it goes position 5 -> 11 -> 16
+
+    
