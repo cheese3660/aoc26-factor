@@ -1,85 +1,16 @@
 ! Copyright (C) 2026 Your name.
 ! See https://factorcode.org/license.txt for BSD license.
-USING: kernel sequences assocs math util-aoc prettyprint math.statistics sorting math.order ;
+USING: kernel sequences assocs math util-aoc prettyprint math.statistics sorting math.order grouping ;
 IN: day-2
 
 ! Convert a program to its 0->6 representation
-: convert-program ( str -- seq ) 
-    H{ 
-        { 
-            CHAR: r
-            0
-        }
-        {
-            CHAR: o
-            1
-        }
-        {
-            CHAR: y
-            2
-        }
-        {
-            CHAR: g
-            3
-        }
-        {
-            CHAR: b
-            4
-        }
-        {
-            CHAR: v
-            5
-        }
+: convert-program ( str -- seq ) [ "roygbv" index ] map nip ;
 
-    }
-    swap
-    [
-        ! map, value
-        over
-        ! map, value, map
-        at
-        ! map[value]
-    ]
-    map
-    nip
-    ;
-
-
-! Now we take a value and the target and convert them
-: distance ( current target -- next distance )
-    ! We have current, target now
-    ! We need to put current - target on the stack
-    2dup swap -
-    ! current target (target - current)
-    6 rem
-    ! current target distance
-    dup 0 =
-    ! current target distance =0
-    [ drop 6 ] when
-    ! current target distance
-    nipd
-    ! next distance
-    ;
-
-: dist-step ( total current target -- new_total next )
-    distance
-    ! total next distance
-    swapd
-    ! next total distance
-    +
-    ! next new_total
-    swap
-    ;
+: distance ( current target -- distance ) swap - 1 - 6 rem 1 + ;
 
 : sum-distance ( seq -- n )
-    0 0
-    ! seq total current
-    rot
-    ! total current seq
-    [ dist-step ]
-    each
-    ! total final
-    drop
+    ! Get the distance between pairs starting at 0 and just sum them up
+    0 prefix 2 <clumps> [ first2 distance ] [ + ] map-reduce
     ;
 
 : day2-part1 ( str -- n ) convert-program sum-distance ;
@@ -87,48 +18,7 @@ IN: day-2
 
 ! Now time for part 2
 
-: compare-colors ( color1 color2 -- <=> )
-    H{ 
-        { 
-            CHAR: r
-            0
-        }
-        {
-            CHAR: v
-            1
-        }
-        {
-            CHAR: b
-            2
-        }
-        {
-            CHAR: g
-            3
-        }
-        {
-            CHAR: y
-            4
-        }
-        {
-            CHAR: o
-            5
-        }
-    }
-    ! color1 color2 H
-    swap
-    ! color1 H color2
-    over
-    ! color1 H color2 H
-    at
-    ! color1 H sort2
-    -rot
-    ! sort2 color1 H
-    at
-    ! sort2 sort1
-    swap
-    ! sort1 sort2
-    <=>
-    ;
+: compare-colors ( color1 color2 -- <=> ) "rvbgyo" index swap "rvbgyo" index swap <=> ;
 
 : sort-colors ( str -- str ) [ compare-colors ] sort-with ;
 
