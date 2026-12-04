@@ -1,0 +1,21 @@
+
+
+
+roygbv -> 012345 - So we have mod 6
+
+we start at a value of 0
+
+if N <= V,  distance +=  6 - (V - N)
+
+so if we are at V=1, and we get a command of N=0, distance += 6 - (1 - 0) += 5
+but if we get a command of N=2, distance += 1, so a distance of 6 - ( 1 - 2) 6 - (-1) -> 7 % 6 = 1
+
+so we can just do (6 + (current - target)) % 6, where if this equals zero it should equal 1
+
+
+
+
+part 2
+
+this makes perfect sense for the "histogram" function
+
