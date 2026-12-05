@@ -1,6 +1,6 @@
 ! Copyright (C) 2026 Your name.
 ! See https://factorcode.org/license.txt for BSD license.
-USING: math.parser sequences kernel math math.functions splitting sets util-aoc prettyprint ;
+USING: math.parser sequences kernel math math.functions splitting sets util-aoc prettyprint hash-sets ;
 IN: day-5
 
 ! Honestly this challenge vibes well with concatenative programming, as it is basically concatenative programming in its own right
@@ -25,6 +25,7 @@ IN: day-5
 
 ! Divide a number by A
 : [/A] ( in A -- n ) / truncate ;
+
 ! ========== BINARY QUOTATION IMPLEMENTATIONS ============ !
 
 ! Convert in to a string, swap every occurence of A with B, then convert back to a number
@@ -99,6 +100,49 @@ IN: day-5
 
 : run-day5-part1 ( -- ) 5 day 1 part given as-string day5-part1 . ;
 
-: limit ( buttons -- set ) ;
 
-: day5-part2 ( seq -- n ) compile-buttons limit length ;
+! Recursive stack follower, should make heavy use of tail call optimization
+: until-end ( buttons output-set stack -- output-set )
+    dup length 0 =
+    [
+        ! Base case, there is nothing left on the stack
+        drop nip
+    ]
+    [
+        ! There is something on the stack here
+        dup pop 
+        reach ! Get our set of buttons, at the 4th position
+        [
+            dupd call( n -- n ) ! Apply the button
+            reach dupd in? ! And check if it is in the output set
+            [
+                drop ! We can completely ignore this next value if it is in the set
+            ]
+            [
+                dup 10000 >=
+                [
+                    ! it's above 4 digits, meaning nothing will happen to it, skip this case
+                    drop
+                ]
+                [
+                    pick dupd push ! We push it to our stack for the next call to this function to handle
+                    reach adjoin ! and adjoin it to our output set
+                ]
+                if
+            ]
+            if
+        ]
+        each
+        ! buttons output-set stack element
+        drop
+        until-end
+    ]
+    if
+    ;
+
+! Set up the input to the recursion pipeline
+: limit ( buttons -- set ) HS{ 0 } clone V{ 0 } clone until-end ;
+
+: day5-part2 ( seq -- n ) compile-buttons limit members sum ;
+
+: run-day5-part2 ( -- ) 5 day 1 part given as-string day5-part2 . ;

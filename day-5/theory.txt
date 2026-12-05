@@ -1,0 +1,4 @@
+
+How to find the limit of the button tree
+
+We start with a hashset HS{ 0 }, and a stack { 0 }, then we get a number from the stack, go over each button individually, 
