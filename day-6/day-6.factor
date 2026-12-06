@@ -282,8 +282,8 @@ CONSTANT: P' { { 47 29 56 } { 30 59 35 } { 1 1 1 } } ! Our target points given b
     { { x1 x2 x3 } { y1 y2 y3 } { 1 1 1 } }
     ;
 
-:: >M ( grid -- mat )
-    P' grid transform-source multiplicative-inverse mdot
+: >M ( grid -- mat )
+    transform-source multiplicative-inverse P' swap mdot
     ;
 
 : transform ( mat xy -- xy ) 1 suffix mdotv 2 head ;
