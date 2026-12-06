@@ -1,0 +1,50 @@
+Now *here* is where the difficulty has ramped up, isn't it
+
+First off we basically have a graph in a very split state
+
+
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+
+I want a direct adjacency list from here, meaning for each node I want to have *all* the edges it is connected to (and sorted for some reason)
+
+1-3,4,6
+2-5,9
+3-1,8
+5-2,6,7
+6-1,5,8,9
+7-5,8
+8-3,6,7
+9-2,4
+
+(Possible shortcut)
+Alright, now that we have the constraint of a "square" "grid", we can do the following
+
+Define each nodes distance as "-1"
+
+Take each node with degree < 4 and set that to 0
+
+Then take each node that has degree -1 and set its distance to the min(neighboring node distances) + 1 if all neighboring nodes don't have distance -1
+
+
+Then - what if we have to place the graph? (part 2 maybe, or just helping us with)
+    - Take the first node with degree 2, place it at 0, 0, place its first neighbor at 0, 1 and place its second neighbor 1, 0
+    - Set some state maxX and maxY to 0
+    - Then while we have remaining nodes:
+        Take the first node that is uniquely placeable on the grid, the rules for this are:
+            if it has degree < 4 and one neighbor that's placed at x=0,y that is of degree > 2 place it at 0, y + 1
+            if it has degree < 4 one neighbor that's placed at x,y=0  that is of degree > 2 place it at x + 1, 0
+            if it has 2 neighbors that are placed on the same X - place it at the middle Y
+            if it has 2 neighbors that are placed on the same Y - place it at the middle X
+            if it has 2 neighbors that are placed diagonally from eachother - find which diagonal is not placed and place it there (starting with bottom right then checking top left)
+            if it has 3 neighbors that are placed check for same X or same Y - place at the middle
+            if it has 4 neighbors that are placed place it at the middle
+    - Once we have no remaining nodes, we have a grid that has a maxX and maxY that we can just divide by 2 and round down to find the center node
+
+
+For part 2 we just need to generate a valid transformation matrix?
