@@ -1,0 +1,44 @@
+OF COURSE ERIC WOULD DO SOMETHING SO EVIL
+
+let's brute force the fuck out of this, we have less than 1000 instructions anyways
+
+Let's make instructions a tuple of
+
+operation - arguments
+
+Then we define a resolve method which takes the state and the instruction, and returns true or false if it has been resolved
+
+To minimize lookups, this will swap a "A" with a pair if it notices that it has been resolved
+
+Then while we have unresolved remaining we loop again
+
+FAILED --- Try systems of equations?
+
+Simple enough
+
+
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+A is -1,-1 from X
+
+
+---------X--------- | ---------Y-----------
+A = 10606           | A = 13707
+-A + B = 17         | -A + B = -161
+-B + C = -91        | -B + C = 60
+E = 10379           | E = 13888
+G - H = 0           | G - H = 0
+SHOVEL 
+
+
+Basically we want to do 3 steps
+collect all individual equations, then map them into a system of equations
+
+
+D - E/2 - B/2 = 0

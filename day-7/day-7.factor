@@ -1,91 +1,101 @@
 ! Copyright (C) 2026 Your name.
 ! See https://factorcode.org/license.txt for BSD license.
-USING: kernel util-aoc assocs quotations math hashtables.sequences assocs.extras splitting arrays sequences math.parser formatting ;
+USING: kernel util-aoc assocs quotations math hashtables hashtables.sequences assocs.extras splitting arrays sequences math.parser formatting accessors ranges combinators vectors strings math.matrices.elimination sets ;
 IN: day-7
 
+TUPLE: equation
+    { coefficients hashtable read-only }
+    { x integer read-only }
+    { y integer read-only }
+    ;
 
-! Basically we either store a quot or the actual value in the state
-! states is a <sequence-hashtable>
-: lookup ( ident state -- x y )
-    2dup at ! Get the value at the state
-    dup callable? ! check if its a quotation
+C: <equation> equation
+
+:: >equation ( line -- eq )
+    line " " split-slice :> elements
+    elements first >string :> first_coef
+    elements third "at" sequence=
     [
-        ! ident state quotation
-        dupd call( state -- x y ) 2array
-        ! ident state xy
-        [ -rot set-at ] keep
-        first2
+        elements last "," split-slice [ string>number ] map first2 :> ( x y )
+        1 first_coef associate x y <equation> 
     ]
     [
-        ! ident state value
-        2nip first2
+        elements third "between" sequence=
+        [
+            3 elements nth >string :> second_coef
+            elements last >string :> third_coef
+            H{ } clone :> coefs
+            1 first_coef coefs at+
+            -1/2 second_coef coefs at+
+            -1/2 third_coef coefs at+
+            coefs 0 0 <equation>
+        ]
+        [
+            ! We have a delta here
+            elements third "," split-slice [ string>number ] map first2 :> ( x y )
+            elements last >string :> second_coef
+            H{ } clone :> coefs
+            -1 second_coef coefs at+
+            1 first_coef coefs at+
+            coefs x y <equation>
+        ]
+        if
     ]
     if
     ;
 
-! We have a few instructions that will be curried together
-: is-at         ( state x y -- x y     ) nipd ; ! This one just returns a point
-: is-from       ( state dx dy A -- x y ) reach lookup swapd + [ + ] dip nipd ;
-: is-between    ( state A B -- x y     ) pick lookup [ swap lookup ] 2dip swapd + 2 / [ + 2 / ] dip ;
+: >equations ( lines -- eqs ) [ >equation ] map ;
 
-! and now we need to do parsing
-! seq is already string split, and then it is the 2 tail
-: >is-at ( seq -- quot/f )
-    dup first "at" sequence=
-    [
-        second "," split-slice [ string>number ] map first2 [ is-at ] 2curry
-    ]
-    [
-        drop f
-    ]
-    if
-    ;
-
-: >is-between ( seq -- quot/f )
-    dup first "between" sequence=
-    [
-        dup last [ second ] dip [ is-between ] 2curry
-    ]
-    [
-        drop f
-    ]
-    if
-    ;
-
-: >is-from ( seq -- quot/f )
-    dup second "from" sequence=
-    [
-        dup last [ first "," split-slice [ string>number ] map first2 ] dip [ is-from ] 3curry
-    ]
-    [
-        drop f
-    ]
-    if
-    ;
-
-: >instruction ( seq -- quot/f )
-    dup >is-at
-    [ dup >is-between ] unless*
-    [ dup >is-from ] unless*
-    nip
-    ;
-
-: load-line ( state line -- )
-    " " split-slice
-    dup first swap 2 tail >instruction
-    spin
-    set-at
-    ;
-
-: load-lines ( seq -- state )
-    SH{ } clone
-    swap
-    [
-        dupd load-line
+:: variables ( eqs -- vars ) 
+    eqs [ coefficients>> keys members ] [ union ] map-reduce :> unique-ids
+    H{ } clone :> vars
+    unique-ids length
+    [0..b)
+    [ :> idx
+        idx idx unique-ids nth vars set-at
     ]
     each
+    vars
     ;
 
-: day7-part1 ( seq -- x y ) load-lines "SHOVEL" swap lookup ;
+TUPLE: solved_set
+    { vars hashtable read-only }
+    { mat vector read-only }
+    ;
+
+:: solve ( equations -- solution ) 
+    equations variables :> vars
+    vars assoc-size :> num_vars
+    V{ } clone :> mat
+    equations
+    [ :> equation
+        num_vars 2 + 0 <array> >vector :> vec
+
+        equation coefficients>>
+        [  :> ( name coef )
+            name vars at :> idx
+            coef idx vec set-nth
+            coef idx vec set-nth
+        ] assoc-each
+
+        equation x>> num_vars vec set-nth
+        equation y>> num_vars 1 + vec set-nth
+        vec mat push
+    ] each
+    vars mat solution solved_set boa 
+    ;
+
+:: point ( sol id -- xy/f )
+    id sol vars>> at :> val
+    sol mat>> [ :> row val row nth 1 = [ row 2 head* [ 0 = not ] filter length 1 = ] [ f ] if  ] find :> ( idx elt )
+    elt [ last2 2array ] [ f ] if*
+    ;
+
+    
+: day7-part1 ( seq -- x y ) >equations solve "SHOVEL" point first2 ;
 
 : run-day7-part1 ( -- ) 7 day 1 part given as-strings day7-part1 "%u,%u\n" printf ;
+
+: day7-part2 ( seq -- x y ) >equations solve "X" point first2 ;
+
+: run-day7-part2 ( -- ) 7 day 1 part given as-strings day7-part2 "%u,%u\n" printf ;
