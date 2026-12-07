@@ -1,6 +1,6 @@
 ! Copyright (C) 2026 Your name.
 ! See https://factorcode.org/license.txt for BSD license.
-USING: kernel util-aoc assocs quotations math hashtables.sequences assocs.extras splitting arrays sequences math.parser ;
+USING: kernel util-aoc assocs quotations math hashtables.sequences assocs.extras splitting arrays sequences math.parser formatting ;
 IN: day-7
 
 
@@ -88,4 +88,4 @@ IN: day-7
 
 : day7-part1 ( seq -- x y ) load-lines "SHOVEL" swap lookup ;
 
-: run-day7-part1 ( -- ) 7 day 1 part given as-strings day7-part1 "%u,%u\n" printf;
+: run-day7-part1 ( -- ) 7 day 1 part given as-strings day7-part1 "%u,%u\n" printf ;
