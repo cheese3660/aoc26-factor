@@ -1,0 +1,23 @@
+So we have the basic "forced placement" reduction in place, so the remaining algorithm
+
+For each adjacent damaged cell on the board (vertical and horizontal), consider the choices in the first item, and what they force for the second item, as a canonical local example
+#F7
+.AB#
+ F
+
+A and B are what we are considering
+ignoring B for the moment, the choices in A are L or J, if we have more than 3 choices here, skip! if we have one choice here, someone forgot to propagate a placement
+
+then for each of these choices consider what the choice would be in B
+L forces J
+J forces |
+
+If there isn't a forced choice for one, skip!
+
+so we have (L,J) (J,|)
+
+then we ask if either forms a cycle?
+(L,J) forms a cycle with F and 7 so the choice must be (J,|)
+however if (L,J) did not form a cycle, then we must check if (J,|) and if it does, the choice would be forced to be (L,J)
+
+So then we place J at A and propagate the forced placements
